@@ -1,0 +1,13 @@
+# No secrets here. OWNER_EMAIL is added as a secret in the Cloudflare dashboard.
+name = "my-family-tree"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+SITE_ORIGIN = "https://aijazitou.github.io"
+CLIENT_ID = "908096560059-octaq1kk59l9obh852qdm5sdfsiboevt.apps.googleusercontent.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "my-family-tree"
+database_id = "9edb5426-be17-42e1-aaf5-aa2581532cc3"

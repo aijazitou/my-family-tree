@@ -1,0 +1,23 @@
+index.html          welcome page and Gmail sign-in
+trees.html          "My trees": create, open, delete
+tree.html           view and edit one tree
+owner.html          your website owner page
+css/style.css       styling, copied from the current site
+js/api.js           all calls to the Worker
+js/auth.js          sign-in and sign-out
+js/view.js          tree display and person page
+js/people.js        add, edit, delete and link people
+js/search.js        list and search
+js/share.js         links, expiry and admins
+worker/index.js     receives requests and passes them on
+worker/auth.js      sign-in and roles
+worker/trees.js     create, delete and settings
+worker/people.js    saving people and checking rules
+worker/links.js     share links and expiry
+worker/limits.js    100 people and daily admin limits
+worker/schema.sql   database tables
+worker/wrangler.toml  Worker settings (no secrets)
+docs/PROJECT_RULES.md
+docs/CONTEXT.md
+docs/CHANGELOG.md
+tests/              checks, especially who can access what
