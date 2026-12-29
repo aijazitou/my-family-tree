@@ -9,7 +9,7 @@ function show(user) {
   $('out').hidden = !!user;
   $('in').hidden = !user;
   if (!user) return showButton();
-  if (!$('open')) $('role').insertAdjacentHTML('afterend', '<p><a id="open" href="tree.html">Open my tree</a></p>');
+  if (!$('open')) $('role').insertAdjacentHTML('afterend', '<p><a id="open" href="trees.html">My trees</a></p>');
   $('who').textContent = 'Signed in as ' + (user.name || user.email) + ' (' + user.email + ')';
   $('role').textContent = user.role === 'owner' ? 'You are the website owner.' : 'Your account is ready.';
 }
@@ -34,8 +34,7 @@ async function signedIn(res) {
   try {
     const data = await api('/auth/google', { credential: res.credential });
     session.set(data.session);
-    say('');
-    show(data.user);
+    location.assign('trees.html');
   } catch (e) { say(e.message); }
 }
 

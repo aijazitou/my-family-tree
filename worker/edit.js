@@ -25,8 +25,8 @@ function groups(all) {
 
 async function open(env, req, user) {
   const no = (error, status = 400) => reply(env, { error }, status);
-  const t = await myTree(env, user);
-  if (!t) return { error: no('Create a tree first.', 404) };
+  const t = await myTree(env, user, req);
+  if (!t) return { error: no('Tree not found.', 404) };
   const b = await req.json().catch(() => null);
   const { sig } = await env.DB.prepare(`SELECT ${SIG} AS sig`).bind(t.id).first();
   const { results } = await env.DB.prepare('SELECT data FROM people WHERE tree_id = ?').bind(t.id).all();

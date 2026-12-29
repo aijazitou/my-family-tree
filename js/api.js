@@ -10,8 +10,11 @@ export const session = {
 export async function api(path, body) {
   let res;
   const token = session.get();
+  /* calls about one tree carry its ID from the page address */
+  const t = new URLSearchParams(location.search).get('t');
+  const url = WORKER_URL + path + (t && /^\/tree(\/|$)/.test(path) ? '?t=' + encodeURIComponent(t) : '');
   try {
-    res = await fetch(WORKER_URL + path, {
+    res = await fetch(url, {
       method: body ? 'POST' : 'GET',
       headers: { ...(body && { 'Content-Type': 'application/json' }), ...(token && { Authorization: 'Bearer ' + token }) },
       body: body && JSON.stringify(body)

@@ -31,8 +31,8 @@ export function clean(list) {
 }
 
 export async function importPeople(env, req, user) {
-  const t = await myTree(env, user);
-  if (!t) return reply(env, { error: 'Create a tree first.' }, 404);
+  const t = await myTree(env, user, req);
+  if (!t) return reply(env, { error: 'Tree not found.' }, 404);
   const body = await req.json().catch(() => null);
   const people = clean(body?.people);
   if (!people) return reply(env, { error: 'This file is not a valid family tree file.' }, 400);

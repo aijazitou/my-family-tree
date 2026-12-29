@@ -9,8 +9,8 @@ export const older = (parent, child) => parent.born == null || child.born == nul
 
 export async function addPerson(env, req, user) {
   const no = (error, status = 400) => reply(env, { error }, status);
-  const t = await myTree(env, user);
-  if (!t) return no('Create a tree first.', 404);
+  const t = await myTree(env, user, req);
+  if (!t) return no('Tree not found.', 404);
   const b = await req.json().catch(() => null);
   const rel = b?.relation;
   if (!['self', 'spouse', 'child', 'parent'].includes(rel)) return no('Choose who to add.');

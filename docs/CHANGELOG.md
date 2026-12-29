@@ -8,3 +8,4 @@
 - Edit a person’s details from their page.
 - Delete a person. Someone with children, or whose removal would cut anyone off, can’t be deleted.
 - Link two people already in the tree as husband and wife, or parent and child. Several children can be linked at once.
+- “My trees” page. Each tree has its own address, and every request checks the owner of that tree.

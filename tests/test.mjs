@@ -27,7 +27,15 @@ for (const u of ['a', 'b']) {
   db.prepare('INSERT INTO users VALUES (?, ?, 0)').run(u, u);
   db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(createHash('sha256').update(u).digest('hex'), u, Date.now() + 1e6);
 }
+env.OWNER_EMAIL = 'boss';
+db.prepare("INSERT INTO users VALUES ('boss', 'boss', 0)").run();
+db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(createHash('sha256').update('boss').digest('hex'), 'boss', Date.now() + 1e6);
 const call = async (who, path, body) => {
+  /* unless the test names a tree, use the caller's own */
+  if (/^\/tree(\/|$)/.test(path) && !path.includes('?')) {
+    const own = who && db.prepare('SELECT id FROM trees WHERE owner = ?').get(who);
+    if (own) path += '?t=' + own.id;
+  }
   const r = await worker.fetch(new Request('https://w' + path, { method: body ? 'POST' : 'GET',
     headers: who ? { Authorization: 'Bearer ' + who } : {}, body: body && JSON.stringify(body) }), env);
   return { status: r.status, ...await r.json() };
@@ -140,4 +148,20 @@ assert.equal((await call('b', '/tree')).tree.home, null);
 now = await by();
 assert.ok(!now[gk.id]);
 assert.deepEqual(now[bride.id].spouses, [son.id]);
+/* access: nobody else, not even the website owner, can see or change a tree */
+assert.equal((await call(null, '/trees')).status, 401);
+const mine = (await call('a', '/trees'));
+assert.deepEqual([mine.trees.length, mine.trees[0].name, mine.trees[0].people, mine.canCreate], [1, 'A', 3, false]);
+assert.deepEqual((await call('boss', '/trees')).trees, []);
+const before = JSON.stringify(await call('a', '/tree'));
+for (const who of ['b', 'boss']) {
+  const at = path => path + '?t=' + mine.trees[0].id;
+  assert.equal((await call(who, at('/tree'))).tree, null);
+  for (const [path, body] of [['/tree/home', { id: 'p2' }], ['/tree/import', { people: people(1) }],
+    ['/tree/person', { relation: 'child', to: 'p0', ...man }], ['/tree/person/edit', { id: 'p1', ...man }],
+    ['/tree/person/delete', { id: 'p2' }], ['/tree/link', { relation: 'spouse', to: 'p1', ids: ['p2'] }]])
+    assert.equal((await call(who, at(path), body)).status, 404, who + ' ' + path);
+}
+assert.equal(JSON.stringify(await call('a', '/tree')), before);
+assert.equal((await call('a', '/tree?t=nope')).tree, null);
 console.log('All tests passed.');

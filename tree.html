@@ -11,10 +11,7 @@
 </head>
 <body data-view="list">
 <main id="setup" style="max-width:520px;margin:0 auto;padding:24px 16px"><p id="msg" role="status">Loading…</p>
-  <form id="create" hidden><h2>Create your tree</h2>
-    <div class="fld"><label for="name">Tree name</label><input id="name" maxlength="80" required></div>
-    <p><label><input type="checkbox" id="parents" checked> Allow adding parents</label></p>
-    <button class="btn primary">Create tree</button></form>
+  <p><a href="trees.html">My trees</a></p>
   <div id="start" hidden><h2>Start your tree</h2>
     <p><button class="btn primary" id="self" type="button">Add yourself</button></p>
     <h2>Or import your data file</h2><p>Choose a family tree backup file. Photos are not imported.</p>
@@ -27,6 +24,7 @@
     <div class="brand-title"><h1><span id="title">My Family Tree</span><small id="count"></small></h1></div>
     <div class="crumb" id="crumb"></div>
     <button class="iconbtn listbtn" id="listBtn" aria-label="Search for anyone in the family"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button>
+    <a class="iconbtn" href="trees.html" aria-label="My trees"><svg viewBox="0 0 24 24"><path d="M4 5h16v5H4zM4 14h16v5H4z"/></svg></a>
     <button class="iconbtn" id="home" aria-label="Go to the home page"><svg viewBox="0 0 24 24"><path d="M12 21V11M12 11c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2.500-5-6-5 0 3.500 2.500 5 6 5z"/></svg></button>
     </header>
   <aside class="list-pane" aria-label="Everyone in the family">

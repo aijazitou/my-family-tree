@@ -32,11 +32,11 @@ async function load() {
   try {
     const data = await api('/tree');
     tree = data.tree;
+    if (!tree) return location.replace('trees.html');
     const ready = tree && data.people.length;
     $('setup').hidden = !!ready;
     $('viewer').hidden = !ready;
-    $('create').hidden = !!tree;
-    $('start').hidden = !tree || !!ready;
+    $('start').hidden = !!ready;
     say('');
     if (!ready) return;
     setPeople(data.people);
@@ -49,11 +49,6 @@ async function load() {
   }
 }
 
-$('create').onsubmit = async e => {
-  e.preventDefault();
-  try { await api('/tree', { name: $('name').value, allowParents: $('parents').checked }); await load(); }
-  catch (x) { say(x.message); }
-};
 $('file').onchange = async e => {
   const file = e.target.files[0];
   e.target.value = '';
@@ -89,7 +84,7 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('[data-id]');
   if (t) location.hash = '#/p/' + t.dataset.id;
 });
-$('self').onclick = () => openAdd('self', null, async () => { history.replaceState(null, '', location.pathname); await load(); });
+$('self').onclick = () => openAdd('self', null, async () => { history.replaceState(null, '', location.pathname + location.search); await load(); });
 $('back').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/');
 $('home').onclick = () => { location.hash = '#/p/' + homeId(); };
 $('listBtn').onclick = () => { location.hash = '#/'; setTimeout(() => $('q').focus(), 60); };
