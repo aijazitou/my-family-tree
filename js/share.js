@@ -1,10 +1,9 @@
 /* the "Share" box: make, copy, extend or turn off the view link */
 import { api } from './api.js';
-import { openAdmins } from './admins.js';
 
 export async function openShare() {
   const d = document.getElementById('editor');
-  d.innerHTML = `<h2 id="edTitle">Share this tree</h2>
+  d.innerHTML = `<div class="dhead"><h2 id="edTitle">Share this tree</h2></div><div class="dbody">
     <p>Anyone with the link can view the tree without signing in. Years are hidden. Bios are shown.</p>
     <p id="shState" role="status">Loading…</p>
     <p><input id="shUrl" readonly aria-label="Share link" style="width:100%" hidden></p>
@@ -13,8 +12,7 @@ export async function openShare() {
     <button class="btn ghost" type="button" data-sh="extend" hidden>Extend link</button>
     <button class="btn ghost" type="button" data-sh="new">Make new link</button>
     <button class="btn danger" type="button" data-sh="off" hidden>Turn off link</button>
-    <button class="btn ghost" type="button" data-sh="close">Close</button></p>
-    <p><button class="btn ghost" type="button" data-sh="admins">Manage admins</button></p>`;
+    <button class="btn ghost" type="button" data-sh="close">Close</button></p></div>`;
   const $ = s => d.querySelector(s), state = t => { $('#shState').textContent = t; };
   const show = link => {
     const url = $('#shUrl');
@@ -28,7 +26,6 @@ export async function openShare() {
     const action = e.target.dataset.sh;
     if (!action) return;
     if (action === 'close') return d.close();
-    if (action === 'admins') { d.onclick = null; return openAdmins(); }
     if (action === 'copy') {
       try { await navigator.clipboard.writeText($('#shUrl').value); state('Link copied.'); }
       catch (x) { $('#shUrl').select(); state('Copy the selected link.'); }
@@ -39,6 +36,6 @@ export async function openShare() {
     catch (x) { state(x.message); }
   };
   d.onclose = () => { d.onclick = d.onclose = null; };
-  d.showModal();
+  if (!d.open) d.showModal();
   try { show((await api('/tree/share')).link); } catch (x) { state(x.message); }
 }

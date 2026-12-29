@@ -3,13 +3,12 @@ import { api, session } from './api.js';
 import { P, BY, setPeople, renderList, renderPerson, rootId, gone, alignKids } from './view.js';
 import { openAdd } from './addform.js';
 import { openEdit, openDelete, openLink } from './editform.js';
-
-import { openShare } from './share.js';
+import { openSettings } from './settings.js';
 
 const key = new URLSearchParams(location.search).get('k');   /* set for viewers with a share link */
 const $ = id => document.getElementById(id);
 const say = t => { $('msg').textContent = t; };
-let tree;
+let tree, people = [];
 const wide = () => matchMedia('(min-width:900px)').matches;
 const homeId = () => BY[tree.home] ? tree.home : rootId();
 const curId = () => { const m = location.hash.match(/^#\/p\/(.+)$/); return m && BY[m[1]] ? m[1] : null; };
@@ -34,17 +33,18 @@ function route() {
 
 async function load() {
   if (!key && !session.get()) return location.replace('./');
-  if (key) for (const el of [...document.querySelectorAll('a[href="trees.html"]'), $('share')]) el.hidden = true;
+  if (key) for (const el of [...document.querySelectorAll('a[href="trees.html"]'), $('settings')]) el.hidden = true;
   try {
     const data = key ? await api('/view', { token: key }) : await api('/tree');
     tree = data.tree;
     if (!tree) return location.replace('trees.html');
+    people = data.people;
     const ready = tree && data.people.length;
     $('setup').hidden = !!ready;
     $('viewer').hidden = !ready;
     $('start').hidden = !!ready;
     say(!ready && !key && !tree.owner ? 'This tree has no people yet. The owner can start it.' : '');
-    if (!key) { $('share').hidden = !tree.owner; if (!tree.owner) $('start').hidden = true; }
+    if (!key) { $('settings').hidden = $('setSetup').hidden = !tree.owner; if (!tree.owner) $('start').hidden = true; }
     if (!ready) return;
     setPeople(data.people);
     $('title').textContent = document.title = tree.name;
@@ -92,7 +92,8 @@ document.addEventListener('click', async e => {
   if (t) location.hash = '#/p/' + t.dataset.id;
 });
 $('self').onclick = () => openAdd('self', null, async () => { history.replaceState(null, '', location.pathname + location.search); await load(); });
-$('share').onclick = openShare;
+$('settings').onclick = $('setSetup').onclick = () => openSettings({ tree, people, home: people.length ? homeId() : null },
+  async message => { await load(); toast(message); });
 $('back').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/');
 $('home').onclick = () => { location.hash = '#/p/' + homeId(); };
 $('listBtn').onclick = () => { location.hash = '#/'; setTimeout(() => $('q').focus(), 60); };

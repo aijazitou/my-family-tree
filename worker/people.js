@@ -38,7 +38,7 @@ export async function importPeople(env, req, user) {
   if (!people) return reply(env, { error: 'This file is not a valid family tree file.' }, 400);
   const max = await peopleLimit(env, t);
   if (people.length > max) return reply(env, { error: `The file has ${people.length} people. The limit for this tree is ${max}. The tree owner can ask for a higher limit with “Contact us” on the “My trees” page.` }, 409);
-  const r = await env.DB.prepare("INSERT INTO people (tree_id, id, data) SELECT ?, json_extract(value, '$.id'), value FROM json_each(?) WHERE NOT EXISTS (SELECT 1 FROM people WHERE tree_id = ?)")
-    .bind(t.id, JSON.stringify(people), t.id).run();
+  const r = await env.DB.prepare("INSERT INTO people (tree_id, id, data) SELECT ?, json_extract(value, '$.id'), value FROM json_each(?) WHERE NOT EXISTS (SELECT 1 FROM people WHERE tree_id = ?) AND EXISTS (SELECT 1 FROM trees WHERE id = ?)")
+    .bind(t.id, JSON.stringify(people), t.id, t.id).run();
   return r.meta.changes ? reply(env, { ok: true }) : reply(env, { error: 'This tree already has people.' }, 409);
 }

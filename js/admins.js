@@ -3,12 +3,12 @@ import { api } from './api.js';
 
 export async function openAdmins() {
   const d = document.getElementById('editor');
-  d.innerHTML = `<h2 id="edTitle">Admins</h2>
+  d.innerHTML = `<div class="dhead"><h2 id="edTitle">Admins</h2></div><div class="dbody">
     <p>Admins sign in with Gmail. They can add, edit and delete people, within daily limits.</p>
     <p id="adState" role="status">Loading…</p><ul id="adList"></ul>
     <p><label>Gmail address <input id="adEmail" type="email" style="width:100%"></label></p>
     <p><button class="btn primary" type="button" id="adAdd">Add admin</button>
-    <button class="btn ghost" type="button" id="adClose">Close</button></p>`;
+    <button class="btn ghost" type="button" id="adClose">Close</button></p></div>`;
   const $ = s => d.querySelector(s), state = t => { $('#adState').textContent = t; };
   const show = admins => {
     state(admins.length ? '' : 'No admins yet.');

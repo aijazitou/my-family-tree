@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- “Settings” for the tree owner: tree name, home person, “Allow adding parents”, share link, admins, download tree and delete tree. It replaces the “Share” button.
+- Share and Admins boxes have proper spacing.
 - “Contact us” with an email address on the home page and “My trees”. People limit messages point to it.
 - Website owner page. Change the default limits, see all trees without their people, change one tree’s people limit, and suspend or restore a tree.
 - Tree admins. They can add, edit and delete people, with daily limits on adding and deleting.

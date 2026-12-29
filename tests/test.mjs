@@ -298,4 +298,44 @@ await call('boss', '/owner/tree', { id: tid, suspended: false });
 assert.ok((await call('a', at('/tree'))).tree);
 assert.equal((await call('b', at('/tree'))).tree.owner, false);
 assert.ok((await call(null, '/view', { token: viewer })).tree);
+/* settings and deleting a tree: the owner only */
+const settings = { name: 'Renamed tree', allowParents: true, home: 'p2' };
+const rows = () => json(['trees', 'people', 'links', 'admins', 'usage', 'suspended'].map(name => db.prepare('SELECT * FROM ' + name).all()));
+const kept = rows();
+for (const [who, status] of [[null, 401], [viewer, 401], ['b', 404], ['boss', 404]]) {   /* b is an admin of this tree */
+  assert.equal((await call(who, at('/tree/settings'), settings)).status, status, 'settings ' + who);
+  assert.equal((await call(who, at('/tree/delete'), { name: 'A' })).status, status, 'delete ' + who);
+}
+for (const bad of [{ ...settings, name: '  ' }, { ...settings, allowParents: 'yes' }, { ...settings, home: 'nobody' }, { ...settings, home: self.id }])
+  assert.equal((await call('a', at('/tree/settings'), bad)).status, 400);
+assert.equal((await call('a', at('/tree/delete'), { name: 'a' })).status, 400);
+assert.equal((await call('a', at('/tree/delete'), {})).status, 400);
+await call('boss', '/owner/tree', { id: tid, suspended: true });
+assert.equal((await call('a', at('/tree/settings'), settings)).status, 404);
+assert.equal((await call('a', at('/tree/delete'), { name: 'A' })).status, 404);
+await call('boss', '/owner/tree', { id: tid, suspended: false });
+assert.equal(rows(), kept);
+
+assert.ok((await call('a', at('/tree/settings'), settings)).ok);
+let saved = (await call('a', at('/tree'))).tree;
+assert.deepEqual([saved.name, saved.home, saved.allowParents], ['Renamed tree', 'p2', true]);
+assert.ok((await call('a', at('/tree/settings'), { name: 'Renamed tree', allowParents: false, home: null })).ok);
+saved = (await call('a', at('/tree'))).tree;
+assert.deepEqual([saved.home, saved.allowParents], ['p2', false], 'null keeps the home person');
+
+/* the downloaded people can be imported again */
+const { clean } = await import(pathToFileURL(dir + '/people.js'));
+const exported = (await call('a', at('/tree'))).people;
+assert.deepEqual(clean(JSON.parse(json(exported))).map(p => [p.id, p.name, p.parents]), exported.map(p => [p.id, p.name, p.parents]));
+
+/* delete: everything for this tree goes, other trees stay */
+const otherPeople = await count('b');
+assert.ok((await call('a', at('/tree/delete'), { name: ' Renamed  tree ' })).ok);
+for (const name of ['people', 'links', 'admins', 'usage', 'suspended'])
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM ' + name + ' WHERE tree_id = ?').get(tid).n, 0, name);
+assert.equal(db.prepare('SELECT COUNT(*) AS n FROM trees WHERE id = ?').get(tid).n, 0);
+assert.equal((await call(null, '/view', { token: viewer })).status, 410);
+assert.equal((await call('a', at('/tree'))).tree, null);
+assert.equal(await count('b'), otherPeople);
+assert.equal((await call('a', '/trees')).canCreate, true);
 console.log('All tests passed.');

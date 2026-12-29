@@ -73,8 +73,8 @@ export async function addPerson(env, req, user) {
 
   /* the limit is checked inside the insert, so two quick saves can't both slip past it */
   const max = rel === 'self' ? 1 : await peopleLimit(env, t);
-  let sql = 'INSERT INTO people (tree_id, id, data) SELECT ?, ?, ? WHERE (SELECT COUNT(*) FROM people WHERE tree_id = ?) < ?';
-  const args = [t.id, p.id, JSON.stringify(p), t.id, max];
+  let sql = 'INSERT INTO people (tree_id, id, data) SELECT ?, ?, ? WHERE (SELECT COUNT(*) FROM people WHERE tree_id = ?) < ? AND EXISTS (SELECT 1 FROM trees WHERE id = ?)';
+  const args = [t.id, p.id, JSON.stringify(p), t.id, max, t.id];
   if (parentsBefore != null) {
     sql += " AND (SELECT json_array_length(data, '$.parents') FROM people WHERE tree_id = ? AND id = ?) = ?";
     args.push(t.id, to.id, parentsBefore);

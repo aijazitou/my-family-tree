@@ -67,6 +67,7 @@ The Worker enforces all limits. The page only shows them.
 - Years of birth and death are shown only to the tree's owner and admins. The Worker must not send them to viewers.
 - Never commit family data, photos, tokens or secrets to the repository.
 - The owner can download or delete their tree.
+- Deleting a tree removes its people, share link, admins and daily counts. The owner types the tree name to confirm. A suspended tree can't be deleted.
 
 ## Code
 
