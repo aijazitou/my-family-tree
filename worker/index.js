@@ -2,12 +2,14 @@
 import { cors, reply } from './http.js';
 import { signIn, signOut, who } from './auth.js';
 import { listTrees, getTree, createTree, setHome } from './trees.js';
+import { getShare, setShare, viewTree } from './share.js';
 import { importPeople } from './people.js';
 import { addPerson } from './add.js';
 import { editPerson, deletePerson, linkPeople } from './edit.js';
 
 const TREE = { 'GET /trees': listTrees, 'GET /tree': getTree, 'POST /tree': createTree, 'POST /tree/home': setHome, 'POST /tree/import': importPeople, 'POST /tree/person': addPerson,
-  'POST /tree/person/edit': editPerson, 'POST /tree/person/delete': deletePerson, 'POST /tree/link': linkPeople };
+  'POST /tree/person/edit': editPerson, 'POST /tree/person/delete': deletePerson, 'POST /tree/link': linkPeople,
+  'GET /tree/share': getShare, 'POST /tree/share': setShare };
 
 export default {
   async fetch(req, env) {
@@ -20,6 +22,7 @@ export default {
         const user = await who(env, req);
         return user ? reply(env, { user }) : reply(env, { error: 'Please sign in.' }, 401);
       }
+      if (route === 'POST /view') return await viewTree(env, req);
       if (TREE[route]) {
         const user = await who(env, req);
         return user ? await TREE[route](env, req, user) : reply(env, { error: 'Please sign in.' }, 401);

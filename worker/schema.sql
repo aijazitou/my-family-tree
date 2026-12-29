@@ -4,3 +4,4 @@ CREATE TABLE IF NOT EXISTS limits (name TEXT PRIMARY KEY, value INTEGER NOT NULL
 INSERT OR IGNORE INTO limits (name, value) VALUES ('trees_per_account', 1), ('people_per_tree', 100);
 CREATE TABLE IF NOT EXISTS trees (id TEXT PRIMARY KEY, owner TEXT NOT NULL, name TEXT NOT NULL, home TEXT, allow_parents INTEGER NOT NULL DEFAULT 1, people_limit INTEGER, created INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS people (tree_id TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (tree_id, id));
+CREATE TABLE IF NOT EXISTS links (tree_id TEXT PRIMARY KEY, token TEXT NOT NULL UNIQUE, exp INTEGER);

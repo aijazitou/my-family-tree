@@ -164,4 +164,22 @@ for (const who of ['b', 'boss']) {
 }
 assert.equal(JSON.stringify(await call('a', '/tree')), before);
 assert.equal((await call('a', '/tree?t=nope')).tree, null);
+/* share link */
+const tid = mine.trees[0].id;
+for (const who of ['b', 'boss']) {
+  assert.equal((await call(who, '/tree/share?t=' + tid)).status, 404);
+  assert.equal((await call(who, '/tree/share?t=' + tid, { action: 'new', days: 7 })).status, 404);
+}
+const { link: shared } = await call('a', '/tree/share', { action: 'new', days: 30 });
+const seen = await call(null, '/view', { token: shared.token });
+assert.ok(seen.people.length);
+assert.ok(seen.people.every(p => !('born' in p) && !('died' in p) && !('added' in p)));
+db.prepare('UPDATE links SET exp = 1').run();
+assert.equal((await call(null, '/view', { token: shared.token })).status, 410);
+await call('a', '/tree/share', { action: 'extend', days: 0 });
+assert.ok((await call(null, '/view', { token: shared.token })).tree);
+const next = (await call('a', '/tree/share', { action: 'new', days: 7 })).link;
+assert.equal((await call(null, '/view', { token: shared.token })).status, 410);
+await call('a', '/tree/share', { action: 'off' });
+assert.equal((await call(null, '/view', { token: next.token })).status, 410);
 console.log('All tests passed.');

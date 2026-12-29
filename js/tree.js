@@ -4,6 +4,9 @@ import { P, BY, setPeople, renderList, renderPerson, rootId, gone, alignKids } f
 import { openAdd } from './addform.js';
 import { openEdit, openDelete, openLink } from './editform.js';
 
+import { openShare } from './share.js';
+
+const key = new URLSearchParams(location.search).get('k');   /* set for viewers with a share link */
 const $ = id => document.getElementById(id);
 const say = t => { $('msg').textContent = t; };
 let tree;
@@ -22,15 +25,17 @@ function route() {
   $('detail').innerHTML = renderPerson(BY[id], id === tree.home, tree.allowParents);
   $('crumb').textContent = BY[id].name;
   $('detail').scrollTop = 0; scrollTo(0, 0);
+  if (key) $('detail').querySelector('.actions').remove();
   alignKids();
   const box = $('ftwrap'), me = box.querySelector('.me').getBoundingClientRect(), b = box.getBoundingClientRect();
   box.scrollLeft += me.left + me.width / 2 - (b.left + b.width / 2);
 }
 
 async function load() {
-  if (!session.get()) return location.replace('./');
+  if (!key && !session.get()) return location.replace('./');
+  if (key) for (const el of [...document.querySelectorAll('a[href="trees.html"]'), $('share')]) el.hidden = true;
   try {
-    const data = await api('/tree');
+    const data = key ? await api('/view', { token: key }) : await api('/tree');
     tree = data.tree;
     if (!tree) return location.replace('trees.html');
     const ready = tree && data.people.length;
@@ -85,6 +90,7 @@ document.addEventListener('click', async e => {
   if (t) location.hash = '#/p/' + t.dataset.id;
 });
 $('self').onclick = () => openAdd('self', null, async () => { history.replaceState(null, '', location.pathname + location.search); await load(); });
+$('share').onclick = openShare;
 $('back').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/');
 $('home').onclick = () => { location.hash = '#/p/' + homeId(); };
 $('listBtn').onclick = () => { location.hash = '#/'; setTimeout(() => $('q').focus(), 60); };
