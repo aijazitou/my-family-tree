@@ -33,7 +33,7 @@ export async function setShare(env, req, user) {
 /* no sign-in. Years and dates added are never sent to viewers. */
 export async function viewTree(env, req) {
   const b = await req.json().catch(() => null);
-  const t = await env.DB.prepare('SELECT t.id, t.name, t.home FROM links l JOIN trees t ON t.id = l.tree_id WHERE l.token = ? AND (l.exp IS NULL OR l.exp > ?)')
+  const t = await env.DB.prepare('SELECT t.id, t.name, t.home FROM links l JOIN trees t ON t.id = l.tree_id WHERE l.token = ? AND (l.exp IS NULL OR l.exp > ?) AND NOT EXISTS (SELECT 1 FROM suspended WHERE tree_id = t.id)')
     .bind(String(b?.token || ''), Date.now()).first();
   if (!t) return reply(env, { error: DEAD }, 410);
   const { results } = await env.DB.prepare("SELECT json_remove(data, '$.born', '$.died', '$.added') AS data FROM people WHERE tree_id = ? ORDER BY json_extract(data, '$.born') IS NULL, json_extract(data, '$.born')").bind(t.id).all();

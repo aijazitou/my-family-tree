@@ -8,8 +8,10 @@ const say = text => { $('msg').textContent = text; };
 function show(user) {
   $('out').hidden = !!user;
   $('in').hidden = !user;
+  $('ownerPage')?.parentElement.remove();
   if (!user) return showButton();
   if (!$('open')) $('role').insertAdjacentHTML('afterend', '<p><a id="open" href="trees.html">My trees</a></p>');
+  if (user.role === 'owner') $('open').parentElement.insertAdjacentHTML('afterend', '<p><a id="ownerPage" href="owner.html">Website owner page</a></p>');
   $('who').textContent = 'Signed in as ' + (user.name || user.email) + ' (' + user.email + ')';
   $('role').textContent = user.role === 'owner' ? 'You are the website owner.' : 'Your account is ready.';
 }

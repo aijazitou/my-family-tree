@@ -202,4 +202,100 @@ assert.equal((await call('b', at('/tree/person/delete'), { id: added.id })).stat
 assert.ok((await call('a', at('/tree/person'), newKid)).ok, 'the owner has no daily limit');
 assert.ok((await call('a', at('/tree/admins'), { action: 'remove', email: 'b' })).admins.length === 0);
 assert.equal((await call('b', at('/tree'))).tree, null);
+/* website owner page: no one else can use it */
+const json = x => JSON.stringify(x);
+const newSession = (token, email, exp = Date.now() + 1e6) => db.prepare('INSERT INTO sessions VALUES (?, ?, ?)')
+  .run(createHash('sha256').update(token).digest('hex'), email, exp);
+db.prepare("INSERT INTO admins VALUES (?, 'b')").run(tid);
+const viewer = (await call('a', '/tree/share', { action: 'new', days: 7 })).link.token;
+newSession('old', 'boss', 1);                       /* the website owner's session, expired */
+const limitsBody = { trees_per_account: 5, people_per_tree: 500, adds_per_day: 50, deletes_per_day: 50 };
+const attempts = [['/owner'], ['/owner/limits', limitsBody], ['/owner/tree', { id: tid, suspended: true }],
+  ['/owner/tree', { id: tid, peopleLimit: 5000 }], ['/owner?t=' + tid], ['/owner/tree?t=' + tid, { id: tid, suspended: true }]];
+const state = () => json(['limits', 'trees', 'suspended'].map(name => db.prepare('SELECT * FROM ' + name).all()));
+const untouched = state();
+const refused = async (who, status, label) => {
+  for (const [path, body] of attempts) {
+    const r = await call(who, path, body);
+    assert.equal(r.status, status, label + ' ' + path);
+    assert.ok(!r.trees && !r.limits, label + ' got data');
+  }
+};
+await refused(null, 401, 'signed out');
+await refused('made-up', 401, 'made-up session');
+await refused('old', 401, 'expired session');
+await refused(viewer, 401, 'share link holder');
+await refused('a', 403, 'tree owner');
+await refused('b', 403, 'tree admin');
+for (const value of [undefined, '']) {
+  env.OWNER_EMAIL = value;
+  await refused('boss', 403, 'OWNER_EMAIL not set');
+}
+env.OWNER_EMAIL = 'someone-else';
+await refused('boss', 403, 'former website owner');
+env.OWNER_EMAIL = 'boss';
+assert.equal(state(), untouched);
+
+/* the website owner sees every tree, but not who is in it */
+const page = await call('boss', '/owner');
+assert.equal(page.status, 200);
+assert.equal(page.trees.length, 2);
+const treeA = () => call('boss', '/owner').then(r => r.trees.find(t => t.id === tid));
+assert.deepEqual(Object.keys(await treeA()).sort(), ['email', 'id', 'name', 'people', 'peopleLimit', 'suspended']);
+assert.equal((await treeA()).email, 'a');
+assert.equal((await treeA()).people, await count('a'));
+for (const r of db.prepare('SELECT data FROM people').all()) {
+  const p = JSON.parse(r.data);
+  assert.ok(!json(page).includes(json(p.name)) && !json(page).includes(json(p.id)), 'a person is listed');
+}
+
+/* default limits */
+for (const bad of [{ ...limitsBody, people_per_tree: 0 }, { ...limitsBody, adds_per_day: -1 }, { ...limitsBody, deletes_per_day: 1.5 },
+  { ...limitsBody, trees_per_account: '2' }, { people_per_tree: 5 }])
+  assert.equal((await call('boss', '/owner/limits', bad)).status, 400);
+assert.equal(state(), untouched);
+assert.deepEqual((await call('boss', '/owner/limits', limitsBody)).limits, limitsBody);
+assert.equal((await call('a', '/trees')).canCreate, true);
+
+/* one tree's people limit */
+const n = await count('a');
+for (const bad of [0, -1, 2.5, '9', undefined])
+  assert.equal((await call('boss', '/owner/tree', { id: tid, peopleLimit: bad })).status, 400);
+assert.equal((await call('boss', '/owner/tree', { id: 'nope', suspended: true })).status, 404);
+await call('boss', '/owner/tree', { id: tid, peopleLimit: n });
+assert.equal((await treeA()).peopleLimit, n);
+assert.equal((await call('a', at('/tree/person'), newKid)).status, 409);
+await call('boss', '/owner/tree', { id: tid, peopleLimit: null });       /* back to the default of 500 */
+assert.ok((await call('a', at('/tree/person'), newKid)).ok);
+
+/* suspend: nobody can view or change the tree */
+const treeData = () => json(['trees', 'people', 'links', 'admins', 'usage'].map(name => db.prepare('SELECT * FROM ' + name).all()));
+assert.ok((await call(null, '/view', { token: viewer })).tree);
+await call('boss', '/owner/tree', { id: tid, suspended: true });
+assert.equal((await treeA()).suspended, true);
+const frozen = treeData();
+assert.equal((await call(null, '/view', { token: viewer })).status, 410);
+const every = [['/tree/home', { id: 'p1' }], ['/tree/import', { people: people(1) }], ['/tree/person', newKid],
+  ['/tree/person/edit', { id: 'p1', ...man }], ['/tree/person/delete', { id: 'p2' }], ['/tree/link', { relation: 'spouse', to: 'p1', ids: ['p2'] }],
+  ['/tree/share'], ['/tree/share', { action: 'new', days: 7 }], ['/tree/share', { action: 'extend', days: 0 }], ['/tree/share', { action: 'off' }],
+  ['/tree/admins'], ['/tree/admins', { action: 'add', email: 'c@x.com' }], ['/tree/admins', { action: 'remove', email: 'b' }]];
+for (const who of ['a', 'b', 'boss']) {
+  const got = await call(who, at('/tree'));
+  assert.ok(got.tree === null && !got.people, who + ' can view a suspended tree');
+  for (const [path, body] of every) assert.equal((await call(who, at(path), body)).status, 404, 'suspended: ' + who + ' ' + path);
+}
+assert.equal(treeData(), frozen);
+for (const who of ['a', 'b']) {
+  const listed = (await call(who, '/trees')).trees.find(t => t.id === tid);
+  assert.deepEqual([listed.suspended, listed.people], [true, null]);
+}
+await call('boss', '/owner/limits', { ...limitsBody, trees_per_account: 1 });
+assert.equal((await call('a', '/tree', { name: 'Another' })).status, 409, 'a suspended tree still counts');
+assert.ok((await call('b', '/tree')).tree, 'other trees are not affected');
+
+/* restore */
+await call('boss', '/owner/tree', { id: tid, suspended: false });
+assert.ok((await call('a', at('/tree'))).tree);
+assert.equal((await call('b', at('/tree'))).tree.owner, false);
+assert.ok((await call(null, '/view', { token: viewer })).tree);
 console.log('All tests passed.');

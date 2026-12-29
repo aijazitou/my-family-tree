@@ -34,6 +34,12 @@ The Worker enforces all limits. The page only shows them.
 - Website owner: a separate page for limits and suspending trees.
 - To raise a limit, a tree owner uses "Contact us". Do not publish a personal phone number.
 
+## Suspended trees
+
+- A suspended tree can't be viewed or changed by its owner, admins or anyone with the link.
+- Nothing is deleted. Restoring brings back access, including the share link if it has not expired.
+- A suspended tree still counts towards its owner's limit of trees.
+
 ## Share link
 
 - One active link per tree. No viewer sign-in.

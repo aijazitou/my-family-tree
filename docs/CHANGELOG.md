@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Website owner page. Change the default limits, see all trees without their people, change one tree’s people limit, and suspend or restore a tree.
 - Tree admins. They can add, edit and delete people, with daily limits on adding and deleting.
 - Share a tree with a view link. It can be extended, replaced or turned off. Viewers don’t see years.
 - Gmail sign-in and sign-out. The website owner is recognised.

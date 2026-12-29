@@ -7,7 +7,11 @@ const read = x => JSON.parse(new TextDecoder().decode(unb64(x)));
 const sha = async s => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))),
   x => x.toString(16).padStart(2, '0')).join('');
 const bearer = req => (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
-const roleOf = (env, email) => email === String(env.OWNER_EMAIL || '').trim().toLowerCase() ? 'owner' : 'user';
+/* if OWNER_EMAIL is missing, nobody is the website owner */
+const roleOf = (env, email) => {
+  const owner = String(env.OWNER_EMAIL || '').trim().toLowerCase();
+  return owner && email === owner ? 'owner' : 'user';
+};
 
 /* the verified Google account, or null */
 async function googleUser(env, token) {

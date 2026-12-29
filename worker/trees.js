@@ -2,9 +2,9 @@
 import { reply } from './http.js';
 import { limit } from './limits.js';
 
-/* the tree named in the address (?t=), only if this user owns or helps run it. Every tree request goes through this or ownTree. */
+/* the tree named in the address (?t=), only if this user owns or helps run it and it is not suspended. Every tree request goes through this or ownTree. */
 export const myTree = (env, user, req) =>
-  env.DB.prepare('SELECT *, owner = ? AS is_owner FROM trees WHERE id = ? AND (owner = ? OR EXISTS (SELECT 1 FROM admins WHERE tree_id = trees.id AND email = ?))')
+  env.DB.prepare('SELECT *, owner = ? AS is_owner FROM trees WHERE id = ? AND (owner = ? OR EXISTS (SELECT 1 FROM admins WHERE tree_id = trees.id AND email = ?)) AND NOT EXISTS (SELECT 1 FROM suspended WHERE tree_id = trees.id)')
     .bind(user.email, new URL(req.url).searchParams.get('t') || '', user.email, user.email).first();
 /* for things only the owner may do */
 export const ownTree = async (env, user, req) => {
@@ -14,8 +14,10 @@ export const ownTree = async (env, user, req) => {
 
 /* the trees this user owns, and whether they may create another */
 export async function listTrees(env, req, user) {
-  const { results } = await env.DB.prepare('SELECT id, name, (SELECT COUNT(*) FROM people WHERE tree_id = trees.id) AS people, owner = ? AS owned FROM trees WHERE owner = ? OR id IN (SELECT tree_id FROM admins WHERE email = ?) ORDER BY created').bind(user.email, user.email, user.email).all();
-  return reply(env, { trees: results, canCreate: results.filter(t => t.owned).length < await limit(env, 'trees_per_account') });
+  const { results } = await env.DB.prepare('SELECT id, name, (SELECT COUNT(*) FROM people WHERE tree_id = trees.id) AS people, owner = ? AS owned, EXISTS (SELECT 1 FROM suspended WHERE tree_id = trees.id) AS suspended FROM trees WHERE owner = ? OR id IN (SELECT tree_id FROM admins WHERE email = ?) ORDER BY created').bind(user.email, user.email, user.email).all();
+  /* a suspended tree still counts towards the limit, but nothing inside it is shown */
+  const trees = results.map(t => ({ ...t, suspended: !!t.suspended, people: t.suspended ? null : t.people }));
+  return reply(env, { trees, canCreate: results.filter(t => t.owned).length < await limit(env, 'trees_per_account') });
 }
 
 export async function getTree(env, req, user) {

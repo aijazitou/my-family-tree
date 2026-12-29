@@ -5,6 +5,7 @@ import { listTrees, getTree, createTree, setHome } from './trees.js';
 import { getShare, setShare, viewTree } from './share.js';
 import { getAdmins, setAdmin } from './admins.js';
 import { daily } from './daily.js';
+import { getOwner, setLimits, setOwnerTree } from './owner.js';
 import { importPeople } from './people.js';
 import { addPerson } from './add.js';
 import { editPerson, deletePerson, linkPeople } from './edit.js';
@@ -13,6 +14,9 @@ const TREE = { 'GET /trees': listTrees, 'GET /tree': getTree, 'POST /tree': crea
   'POST /tree/person/edit': editPerson, 'POST /tree/person/delete': daily('delete', 'deletes_per_day', 'deletions', deletePerson), 'POST /tree/link': linkPeople,
   'GET /tree/share': getShare, 'POST /tree/share': setShare,
   'GET /tree/admins': getAdmins, 'POST /tree/admins': setAdmin };
+
+/* for the website owner only. The role is checked here on every request. */
+const OWNER = { 'GET /owner': getOwner, 'POST /owner/limits': setLimits, 'POST /owner/tree': setOwnerTree };
 
 export default {
   async fetch(req, env) {
@@ -29,6 +33,11 @@ export default {
       if (TREE[route]) {
         const user = await who(env, req);
         return user ? await TREE[route](env, req, user) : reply(env, { error: 'Please sign in.' }, 401);
+      }
+      if (OWNER[route]) {
+        const user = await who(env, req);
+        if (!user) return reply(env, { error: 'Please sign in.' }, 401);
+        return user.role === 'owner' ? await OWNER[route](env, req) : reply(env, { error: 'Only the website owner can open this page.' }, 403);
       }
       return reply(env, { error: 'Not found.' }, 404);
     } catch (e) {
