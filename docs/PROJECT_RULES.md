@@ -77,4 +77,5 @@ Quiz, suggestions, member codes and Kashmiri words. Photos and "How are we relat
 - One change per chat. Run all tests after every code change.
 - Test that no one can read or change a tree they have no right to.
 - Update `CONTEXT.md` and `CHANGELOG.md`. The website owner commits and pushes.
+- Whenever files are created or edited for GitHub, give a commit message: a short summary line and a description of what changed and why.
 - Plain, short sentences. Sentence case. Buttons say what they do.
