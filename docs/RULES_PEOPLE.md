@@ -1,6 +1,6 @@
 # Rules for people
 
-Detail for adding people. `PROJECT_RULES.md` comes first. If the two differ, follow it and correct this file.
+Detail for adding, editing, deleting and linking people. `PROJECT_RULES.md` comes first. If the two differ, follow it and correct this file.
 
 ## Who can add
 
@@ -31,8 +31,19 @@ Detail for adding people. `PROJECT_RULES.md` comes first. If the two differ, fol
 - Years are shown only to the tree's owner and admins.
 - No photos.
 
-## Not yet (part 2)
+## Edit, delete and link
 
-- Editing and deleting people.
-- Linking two people who are already in the tree.
-- Removing a link must not cut anyone off from the rest of the tree.
+- Only the tree owner, for now. The Worker checks this on every request.
+- Edit: name, gender, years, living or passed away, and bio. Links are not changed.
+- Gender and years can't be changed in a way that breaks the rules above.
+- Delete: not allowed for a person with children, or if anyone would be cut off from the rest of the tree.
+- Deleting removes every link to that person. If they were the home person, the tree picks another.
+- Link husband and wife: a man and a woman, not parent and child, not brother and sister.
+- Link parent and child: at most two parents, no loops, and the dates must fit.
+- A second parent must already be a husband or wife (current or former) of the first.
+- Linking an existing person as a parent is allowed even when "Allow adding parents" is off. That setting only stops new people being added as parents.
+
+## Not yet
+
+- Removing a link without deleting a person.
+- Editing divorce or adoption.

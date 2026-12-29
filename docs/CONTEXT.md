@@ -4,7 +4,7 @@ Current state and open items only. Rules are in `PROJECT_RULES.md`.
 
 ## Current state (29 December 2026)
 
-Stages 1 to 3 deployed and working: 651 people imported. Stage 4 part 1 (adding people) is built, not yet checked on the live site. Next: stage 4 part 2, editing, deleting and linking people already in the tree. The existing family tree app and repository stay as they are.
+Stages 1 to 3 deployed and working: 651 people imported. Stage 4 part 1 (adding people) deployed and tested. Stage 4 part 2 (editing, deleting and linking) is built, not yet checked on the live site. The existing family tree app and repository stay as they are.
 
 ## Stages
 
@@ -22,6 +22,7 @@ Stages 1 to 3 deployed and working: 651 people imported. Stage 4 part 1 (adding 
 
 ## Open items
 
+- A wrong link can't be removed on its own yet. Removing links, divorce and adoption can't be edited.
 - Confirm the proposed values in `PROJECT_RULES.md`: admin daily limits, link expiry default, who sees years.
 - Choose the contact method: new email address or WhatsApp Business number.
 - Before public launch: move off GitHub Pages after checking the new host's terms.

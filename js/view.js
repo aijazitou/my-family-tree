@@ -48,7 +48,7 @@ function avatar(p,size){
     <circle cx="50" cy="${m?40:43}" r="${m?15:13}" fill="${fg}"/>
   </svg>${dot}</span>`;
 }
-function listRel(p){
+export function listRel(p){
   const nm=i=>BY[i]?BY[i].name:'',pa=p.parents.filter(i=>BY[i]);
   if(pa.length>1) return 'Parents: '+pa.map(nm).join(' and ');
   if(pa.length===1) return 'Parent: '+nm(pa[0]);
@@ -109,8 +109,11 @@ export function renderPerson(p,isHome,canParents){
     ${head('About '+esc(p.name))}
     <div class="bio">${p.bio?`<p>${esc(p.bio)}</p>`:`<p class="none">No bio has been written for ${esc(p.name)} yet.</p>`}</div>
     <div class="actions">
+      <button class="btn primary" type="button" data-act="edit">Edit details</button>
       ${add('spouse','Add spouse')}${add('child','Add son or daughter')}${canParents&&p.parents.length<2?add('parent','Add parent'):''}
       ${isHome?'':`<button class="btn ghost" type="button" data-home="${p.id}">Make home person</button>`}
+      <button class="btn ghost" type="button" data-act="link">Link someone already in the tree</button>
+      <button class="btn danger" type="button" data-act="del">Delete</button>
     </div>
   </div></div>`;
 }

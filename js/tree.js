@@ -2,6 +2,7 @@
 import { api, session } from './api.js';
 import { P, BY, setPeople, renderList, renderPerson, rootId, gone, alignKids } from './view.js';
 import { openAdd } from './addform.js';
+import { openEdit, openDelete, openLink } from './editform.js';
 
 const $ = id => document.getElementById(id);
 const say = t => { $('msg').textContent = t; };
@@ -75,6 +76,16 @@ document.addEventListener('click', async e => {
   }
   const add = e.target.closest('[data-add]');
   if (add) { openAdd(add.dataset.add, BY[curId() || homeId()], async (id, name) => { await load(); toast(name + ' added.'); }); return; }
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  if (act) {
+    const p = BY[curId() || homeId()];
+    ({ edit: openEdit, link: openLink, del: openDelete })[act](p, async message => {
+      if (act === 'del') history.replaceState(null, '', '#/');
+      await load();
+      toast(message);
+    });
+    return;
+  }
   const t = e.target.closest('[data-id]');
   if (t) location.hash = '#/p/' + t.dataset.id;
 });

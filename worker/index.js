@@ -4,8 +4,10 @@ import { signIn, signOut, who } from './auth.js';
 import { getTree, createTree, setHome } from './trees.js';
 import { importPeople } from './people.js';
 import { addPerson } from './add.js';
+import { editPerson, deletePerson, linkPeople } from './edit.js';
 
-const TREE = { 'GET /tree': getTree, 'POST /tree': createTree, 'POST /tree/home': setHome, 'POST /tree/import': importPeople, 'POST /tree/person': addPerson };
+const TREE = { 'GET /tree': getTree, 'POST /tree': createTree, 'POST /tree/home': setHome, 'POST /tree/import': importPeople, 'POST /tree/person': addPerson,
+  'POST /tree/person/edit': editPerson, 'POST /tree/person/delete': deletePerson, 'POST /tree/link': linkPeople };
 
 export default {
   async fetch(req, env) {

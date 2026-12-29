@@ -28,7 +28,7 @@ export function openAdd(rel, to, done) {
   if (known) {
     const sibs = P.filter(o => o.id !== to.id && o.parents.length < 2 && o.parents.includes(known.id));
     const married = known.spouses.map(i => BY[i]).filter(Boolean);
-    if (married.length) extra += `<p class="linknote">${esc(known.name)} is married to ${married.map(x => esc(x.name)).join(', ')}. If one of them is the other parent, don’t add them again. Linking people already in the tree comes with editing.</p>`;
+    if (married.length) extra += `<p class="linknote">${esc(known.name)} is married to ${married.map(x => esc(x.name)).join(', ')}. If one of them is the other parent, don’t add them again. Close this and use “Link someone already in the tree”.</p>`;
     if (sibs.length) extra += `<div class="fld"><span class="lbl">Which brothers and sisters share this parent?</span>${sibs.map(s =>
       `<label class="chk"><input type="checkbox" name="share" value="${s.id}"> ${esc(s.name)}</label>`).join('')}</div>`;
   }

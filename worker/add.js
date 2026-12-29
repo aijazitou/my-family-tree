@@ -4,8 +4,8 @@ import { peopleLimit } from './limits.js';
 import { myTree } from './trees.js';
 
 const THIS_YEAR = () => new Date().getFullYear();
-const badYear = v => v != null && !(Number.isInteger(v) && v >= 1000 && v <= THIS_YEAR());
-const older = (parent, child) => parent.born == null || child.born == null || parent.born <= child.born;
+export const badYear = v => v != null && !(Number.isInteger(v) && v >= 1000 && v <= THIS_YEAR());
+export const older = (parent, child) => parent.born == null || child.born == null || parent.born <= child.born;
 
 export async function addPerson(env, req, user) {
   const no = (error, status = 400) => reply(env, { error }, status);

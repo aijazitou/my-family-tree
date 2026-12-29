@@ -5,3 +5,6 @@
 - Gmail sign-in and sign-out. The website owner is recognised.
 - Create one tree, import a data file and view it. Choose the home person.
 - Add people: yourself in an empty tree, then a spouse, son or daughter, or parent.
+- Edit a person’s details from their page.
+- Delete a person. Someone with children, or whose removal would cut anyone off, can’t be deleted.
+- Link two people already in the tree as husband and wife, or parent and child. Several children can be linked at once.

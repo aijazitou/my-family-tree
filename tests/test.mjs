@@ -96,4 +96,48 @@ const full = await add('b', { relation: 'spouse', to: son.id, ...woman });
 assert.equal(full.status, 409);
 assert.match(full.error, /limit/);
 assert.deepEqual((await call('b', '/tree')).people.find(p => p.id === son.id).spouses, []);   /* no half-saved link */
+/* editing, linking and deleting */
+const edit = (who, body) => call(who, '/tree/person/edit', body);
+const del = (who, id) => call(who, '/tree/person/delete', { id });
+const link = (who, relation, to, ...ids) => call(who, '/tree/link', { relation, to, ids });
+const by = async () => Object.fromEntries((await call('b', '/tree')).people.map(p => [p.id, p]));
+db.prepare("UPDATE trees SET people_limit = 100 WHERE owner = 'b'").run();
+assert.equal((await edit(null, { id: son.id, ...man })).status, 401);
+assert.equal((await del(null, son.id)).status, 401);
+assert.equal((await link(null, 'spouse', son.id, dau.id)).status, 401);
+assert.equal((await edit('a', { id: son.id, ...man })).status, 404);   /* someone else's tree */
+assert.equal((await del('a', son.id)).status, 404);
+assert.equal((await link('a', 'child', self.id, son.id)).status, 404);
+assert.equal((await edit('b', { id: son.id, name: 'Renamed', g: 'm', born: 2001, deceased: true, died: 2020 })).status, 200);
+let now = await by();
+assert.deepEqual([now[son.id].name, now[son.id].born, now[son.id].died, now[son.id].deceased], ['Renamed', 2001, 2020, true]);
+assert.deepEqual(now[son.id].parents, [self.id, wife.id]);
+assert.equal((await edit('b', { id: son.id, name: 'x', g: 'm', born: 1970 })).status, 400);
+assert.equal((await edit('b', { id: wife.id, name: 'x', g: 'm' })).status, 400);
+/* second parent: must be husband or wife of the first; several children at once */
+const kid = await add('b', { relation: 'child', to: self.id, ...man });
+assert.equal((await link('b', 'child', wife.id, dau.id, kid.id)).status, 200);
+now = await by();
+assert.deepEqual(now[dau.id].parents, [self.id, wife.id]);
+assert.deepEqual(now[kid.id].parents, [self.id, wife.id]);
+assert.equal((await link('b', 'child', son.id, self.id)).status, 409);      /* two parents already */
+assert.equal((await link('b', 'child', son.id, dad.id)).status, 400);       /* would make a loop */
+assert.equal((await link('b', 'spouse', son.id, dau.id)).status, 400);      /* brother and sister */
+/* parents are off: a new one can't be added, an existing person can be linked */
+const bride = await add('b', { relation: 'spouse', to: son.id, ...woman });
+assert.equal((await link('b', 'spouse', son.id, bride.id)).status, 409);
+db.prepare("UPDATE trees SET allow_parents = 0 WHERE owner = 'b'").run();
+assert.equal((await add('b', { relation: 'parent', to: bride.id, ...man })).status, 403);
+/* delete */
+assert.equal((await del('b', wife.id)).status, 409);                        /* has children */
+const gk = await add('b', { relation: 'child', to: son.id, other: bride.id, ...man });
+const gkw = await add('b', { relation: 'spouse', to: gk.id, ...woman });
+assert.equal((await del('b', gk.id)).status, 409);                          /* would cut off the wife */
+assert.equal((await del('b', gkw.id)).status, 200);
+assert.equal((await call('b', '/tree/home', { id: gk.id })).status, 200);
+assert.equal((await del('b', gk.id)).status, 200);
+assert.equal((await call('b', '/tree')).tree.home, null);
+now = await by();
+assert.ok(!now[gk.id]);
+assert.deepEqual(now[bride.id].spouses, [son.id]);
 console.log('All tests passed.');
