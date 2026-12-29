@@ -182,4 +182,24 @@ const next = (await call('a', '/tree/share', { action: 'new', days: 7 })).link;
 assert.equal((await call(null, '/view', { token: shared.token })).status, 410);
 await call('a', '/tree/share', { action: 'off' });
 assert.equal((await call(null, '/view', { token: next.token })).status, 410);
+/* admins */
+const at = path => path + '?t=' + tid;
+assert.equal((await call('b', at('/tree/admins'), { action: 'add', email: 'b@x.com' })).status, 404);
+db.prepare("INSERT INTO admins VALUES (?, 'b')").run(tid);
+assert.equal((await call('b', at('/tree'))).tree.owner, false);
+assert.equal((await call('b', '/trees')).trees.find(t => t.id === tid).owned, 0);
+for (const [path, body] of [['/tree/share'], ['/tree/share', { action: 'new', days: 7 }], ['/tree/admins'],
+  ['/tree/admins', { action: 'remove', email: 'b' }], ['/tree/home', { id: 'p1' }], ['/tree/import', { people: people(1) }]])
+  assert.equal((await call('b', at(path), body)).status, 404, 'admin ' + path);
+db.prepare("UPDATE limits SET value = 1 WHERE name IN ('adds_per_day', 'deletes_per_day')").run();
+const newKid = { relation: 'child', to: 'p0', ...man };
+assert.ok((await call('b', at('/tree/person'), { ...newKid, name: '' })).status === 400);
+const added = await call('b', at('/tree/person'), newKid);
+assert.ok(added.id, 'a failed try does not use up the allowance');
+assert.equal((await call('b', at('/tree/person'), newKid)).status, 429);
+assert.ok((await call('b', at('/tree/person/delete'), { id: added.id })).ok);
+assert.equal((await call('b', at('/tree/person/delete'), { id: added.id })).status, 429);
+assert.ok((await call('a', at('/tree/person'), newKid)).ok, 'the owner has no daily limit');
+assert.ok((await call('a', at('/tree/admins'), { action: 'remove', email: 'b' })).admins.length === 0);
+assert.equal((await call('b', at('/tree'))).tree, null);
 console.log('All tests passed.');

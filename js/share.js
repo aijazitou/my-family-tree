@@ -1,5 +1,6 @@
 /* the "Share" box: make, copy, extend or turn off the view link */
 import { api } from './api.js';
+import { openAdmins } from './admins.js';
 
 export async function openShare() {
   const d = document.getElementById('editor');
@@ -12,7 +13,8 @@ export async function openShare() {
     <button class="btn ghost" type="button" data-sh="extend" hidden>Extend link</button>
     <button class="btn ghost" type="button" data-sh="new">Make new link</button>
     <button class="btn danger" type="button" data-sh="off" hidden>Turn off link</button>
-    <button class="btn ghost" type="button" data-sh="close">Close</button></p>`;
+    <button class="btn ghost" type="button" data-sh="close">Close</button></p>
+    <p><button class="btn ghost" type="button" data-sh="admins">Manage admins</button></p>`;
   const $ = s => d.querySelector(s), state = t => { $('#shState').textContent = t; };
   const show = link => {
     const url = $('#shUrl');
@@ -26,6 +28,7 @@ export async function openShare() {
     const action = e.target.dataset.sh;
     if (!action) return;
     if (action === 'close') return d.close();
+    if (action === 'admins') { d.onclick = null; return openAdmins(); }
     if (action === 'copy') {
       try { await navigator.clipboard.writeText($('#shUrl').value); state('Link copied.'); }
       catch (x) { $('#shUrl').select(); state('Copy the selected link.'); }

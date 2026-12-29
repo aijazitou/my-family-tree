@@ -3,13 +3,16 @@ import { cors, reply } from './http.js';
 import { signIn, signOut, who } from './auth.js';
 import { listTrees, getTree, createTree, setHome } from './trees.js';
 import { getShare, setShare, viewTree } from './share.js';
+import { getAdmins, setAdmin } from './admins.js';
+import { daily } from './daily.js';
 import { importPeople } from './people.js';
 import { addPerson } from './add.js';
 import { editPerson, deletePerson, linkPeople } from './edit.js';
 
-const TREE = { 'GET /trees': listTrees, 'GET /tree': getTree, 'POST /tree': createTree, 'POST /tree/home': setHome, 'POST /tree/import': importPeople, 'POST /tree/person': addPerson,
-  'POST /tree/person/edit': editPerson, 'POST /tree/person/delete': deletePerson, 'POST /tree/link': linkPeople,
-  'GET /tree/share': getShare, 'POST /tree/share': setShare };
+const TREE = { 'GET /trees': listTrees, 'GET /tree': getTree, 'POST /tree': createTree, 'POST /tree/home': setHome, 'POST /tree/import': importPeople, 'POST /tree/person': daily('add', 'adds_per_day', 'additions', addPerson),
+  'POST /tree/person/edit': editPerson, 'POST /tree/person/delete': daily('delete', 'deletes_per_day', 'deletions', deletePerson), 'POST /tree/link': linkPeople,
+  'GET /tree/share': getShare, 'POST /tree/share': setShare,
+  'GET /tree/admins': getAdmins, 'POST /tree/admins': setAdmin };
 
 export default {
   async fetch(req, env) {

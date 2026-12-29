@@ -1,12 +1,12 @@
 /* the tree's share link: the owner manages it; anyone holding it can view */
 import { reply } from './http.js';
-import { myTree } from './trees.js';
+import { ownTree } from './trees.js';
 
 const DAYS = [7, 30, 365, 0];   /* 0 = never expires */
 const DEAD = 'This link no longer works. Ask the person who sent it for a new one.';
 
 export async function getShare(env, req, user) {
-  const t = await myTree(env, user, req);
+  const t = await ownTree(env, user, req);
   if (!t) return reply(env, { error: 'Tree not found.' }, 404);
   const link = await env.DB.prepare('SELECT token, exp FROM links WHERE tree_id = ?').bind(t.id).first();
   return reply(env, { link: link || null });
@@ -14,7 +14,7 @@ export async function getShare(env, req, user) {
 
 /* action: new (replaces any old link), extend or off */
 export async function setShare(env, req, user) {
-  const t = await myTree(env, user, req);
+  const t = await ownTree(env, user, req);
   if (!t) return reply(env, { error: 'Tree not found.' }, 404);
   const b = await req.json().catch(() => null), action = b?.action;
   if (action === 'off') {

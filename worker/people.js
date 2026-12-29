@@ -1,7 +1,7 @@
 /* import people from a data file into an empty tree */
 import { reply } from './http.js';
 import { peopleLimit } from './limits.js';
-import { myTree } from './trees.js';
+import { ownTree } from './trees.js';
 
 const LINKS = ['parents', 'spouses', 'birth', 'adoptedBy', 'ex'];
 const year = v => Number.isInteger(v) && v >= 1000 && v <= new Date().getFullYear() ? v : null;
@@ -31,7 +31,7 @@ export function clean(list) {
 }
 
 export async function importPeople(env, req, user) {
-  const t = await myTree(env, user, req);
+  const t = await ownTree(env, user, req);
   if (!t) return reply(env, { error: 'Tree not found.' }, 404);
   const body = await req.json().catch(() => null);
   const people = clean(body?.people);

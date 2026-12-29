@@ -4,8 +4,8 @@ Detail for adding, editing, deleting and linking people. `PROJECT_RULES.md` come
 
 ## Who can add
 
-- Only the tree owner, for now. Tree admins come with stage 6, within their daily limit.
-- The Worker checks the owner and the people limit on every addition. Spouses count.
+- The tree owner, and tree admins within their daily limit.
+- The Worker checks the role and the people limit on every addition. Spouses count.
 
 ## What can be added
 
@@ -33,7 +33,7 @@ Detail for adding, editing, deleting and linking people. `PROJECT_RULES.md` come
 
 ## Edit, delete and link
 
-- Only the tree owner, for now. The Worker checks this on every request.
+- The tree owner and admins. Admin deletions have a daily limit. The Worker checks this on every request.
 - Edit: name, gender, years, living or passed away, and bio. Links are not changed.
 - Gender and years can't be changed in a way that breaks the rules above.
 - Delete: not allowed for a person with children, or if anyone would be cut off from the rest of the tree.

@@ -4,7 +4,7 @@ Current state and open items only. Rules are in `PROJECT_RULES.md`.
 
 ## Current state (29 December 2026)
 
-Stages 1 to 3 deployed and working: 651 people imported. Stage 4 part 1 (adding people) deployed and tested. Stage 4 part 2 (editing, deleting and linking) deployed and tested. Stage 5 (“My trees” page and access tests) is working. Stage 6 part 1 (share link) is built, not yet checked on the live site; it needs the `links` table from `worker/schema.sql`. Part 2 (admins) is next. The existing family tree app and repository stay as they are.
+Stages 1 to 3 deployed and working: 651 people imported. Stage 4 part 1 (adding people) deployed and tested. Stage 4 part 2 (editing, deleting and linking) deployed and tested. Stage 5 (“My trees” page and access tests) is working. Stage 6 part 1 (share link) is built, not yet checked on the live site; it needs the `links` table from `worker/schema.sql`. Part 2 (admins) is built, not yet checked on the live site; it needs the `admins` and `usage` tables and two new limits from `worker/schema.sql`. Daily limits reset at midnight UTC. The existing family tree app and repository stay as they are.
 
 ## Stages
 

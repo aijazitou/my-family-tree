@@ -2,14 +2,20 @@
 import { reply } from './http.js';
 import { limit } from './limits.js';
 
-/* the tree named in the address (?t=), only if this user owns it. Every tree request goes through this. */
+/* the tree named in the address (?t=), only if this user owns or helps run it. Every tree request goes through this or ownTree. */
 export const myTree = (env, user, req) =>
-  env.DB.prepare('SELECT * FROM trees WHERE id = ? AND owner = ?').bind(new URL(req.url).searchParams.get('t') || '', user.email).first();
+  env.DB.prepare('SELECT *, owner = ? AS is_owner FROM trees WHERE id = ? AND (owner = ? OR EXISTS (SELECT 1 FROM admins WHERE tree_id = trees.id AND email = ?))')
+    .bind(user.email, new URL(req.url).searchParams.get('t') || '', user.email, user.email).first();
+/* for things only the owner may do */
+export const ownTree = async (env, user, req) => {
+  const t = await myTree(env, user, req);
+  return t?.is_owner ? t : null;
+};
 
 /* the trees this user owns, and whether they may create another */
 export async function listTrees(env, req, user) {
-  const { results } = await env.DB.prepare('SELECT id, name, (SELECT COUNT(*) FROM people WHERE tree_id = trees.id) AS people FROM trees WHERE owner = ? ORDER BY created').bind(user.email).all();
-  return reply(env, { trees: results, canCreate: results.length < await limit(env, 'trees_per_account') });
+  const { results } = await env.DB.prepare('SELECT id, name, (SELECT COUNT(*) FROM people WHERE tree_id = trees.id) AS people, owner = ? AS owned FROM trees WHERE owner = ? OR id IN (SELECT tree_id FROM admins WHERE email = ?) ORDER BY created').bind(user.email, user.email, user.email).all();
+  return reply(env, { trees: results, canCreate: results.filter(t => t.owned).length < await limit(env, 'trees_per_account') });
 }
 
 export async function getTree(env, req, user) {
@@ -17,7 +23,7 @@ export async function getTree(env, req, user) {
   if (!t) return reply(env, { tree: null });
   const { results } = await env.DB.prepare('SELECT data FROM people WHERE tree_id = ? ORDER BY rowid').bind(t.id).all();
   return reply(env, {
-    tree: { name: t.name, home: t.home, allowParents: !!t.allow_parents },
+    tree: { name: t.name, home: t.home, allowParents: !!t.allow_parents, owner: !!t.is_owner },
     people: results.map(r => JSON.parse(r.data))
   });
 }
@@ -33,7 +39,7 @@ export async function createTree(env, req, user) {
 }
 
 export async function setHome(env, req, user) {
-  const body = await req.json().catch(() => null), t = await myTree(env, user, req);
+  const body = await req.json().catch(() => null), t = await ownTree(env, user, req);
   if (!t) return reply(env, { error: 'Not found.' }, 404);
   const r = await env.DB.prepare('UPDATE trees SET home = ? WHERE id = ? AND EXISTS (SELECT 1 FROM people WHERE tree_id = ? AND id = ?)')
     .bind(String(body?.id), t.id, t.id, String(body?.id)).run();

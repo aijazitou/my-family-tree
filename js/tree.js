@@ -26,6 +26,7 @@ function route() {
   $('crumb').textContent = BY[id].name;
   $('detail').scrollTop = 0; scrollTo(0, 0);
   if (key) $('detail').querySelector('.actions').remove();
+  else if (!tree.owner) $('detail').querySelector('[data-home]')?.remove();
   alignKids();
   const box = $('ftwrap'), me = box.querySelector('.me').getBoundingClientRect(), b = box.getBoundingClientRect();
   box.scrollLeft += me.left + me.width / 2 - (b.left + b.width / 2);
@@ -42,7 +43,8 @@ async function load() {
     $('setup').hidden = !!ready;
     $('viewer').hidden = !ready;
     $('start').hidden = !!ready;
-    say('');
+    say(!ready && !key && !tree.owner ? 'This tree has no people yet. The owner can start it.' : '');
+    if (!key) { $('share').hidden = !tree.owner; if (!tree.owner) $('start').hidden = true; }
     if (!ready) return;
     setPeople(data.people);
     $('title').textContent = document.title = tree.name;

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tree admins. They can add, edit and delete people, with daily limits on adding and deleting.
 - Share a tree with a view link. It can be extended, replaced or turned off. Viewers don’t see years.
 - Gmail sign-in and sign-out. The website owner is recognised.
 - Create one tree, import a data file and view it. Choose the home person.

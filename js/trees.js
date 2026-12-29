@@ -15,7 +15,7 @@ async function load() {
     const { trees, canCreate } = await api('/trees');
     $('trees').replaceChildren(...trees.map(t => {
       const li = document.createElement('li'), text = document.createElement('span'), a = document.createElement('a');
-      text.textContent = `${t.name} (${t.people} ${t.people === 1 ? 'person' : 'people'})`;
+      text.textContent = `${t.name} (${t.people} ${t.people === 1 ? 'person' : 'people'})${t.owned ? '' : ' · you are an admin'}`;
       a.href = open(t.id);
       a.textContent = 'Open';
       li.append(text, a);
