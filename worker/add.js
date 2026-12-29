@@ -90,5 +90,5 @@ export async function addPerson(env, req, user) {
   if (first.meta.changes) return reply(env, { ok: true, id: p.id });
   if (rel === 'self') return no('This tree already has people.', 409);
   const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM people WHERE tree_id = ?').bind(t.id).first();
-  return no(n >= max ? `This tree has reached its limit of ${max} people.` : 'The tree has changed. Reload and try again.', 409);
+  return no(n >= max ? `This tree has reached its limit of ${max} people. The tree owner can ask for a higher limit with “Contact us” on the “My trees” page.` : 'The tree has changed. Reload and try again.', 409);
 }

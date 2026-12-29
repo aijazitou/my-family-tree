@@ -102,7 +102,7 @@ assert.deepEqual(got[mum.id].spouses, [dad.id]);
 db.prepare("UPDATE trees SET people_limit = ? WHERE owner = 'b'").run(Object.keys(got).length);
 const full = await add('b', { relation: 'spouse', to: son.id, ...woman });
 assert.equal(full.status, 409);
-assert.match(full.error, /limit/);
+assert.match(full.error, /limit of \d+ people.*Contact us/);
 assert.deepEqual((await call('b', '/tree')).people.find(p => p.id === son.id).spouses, []);   /* no half-saved link */
 /* editing, linking and deleting */
 const edit = (who, body) => call(who, '/tree/person/edit', body);
