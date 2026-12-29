@@ -1,0 +1,83 @@
+/* create a tree, import a file, move between people */
+import { api, session } from './api.js';
+import { P, BY, setPeople, renderList, renderPerson, rootId, gone, alignKids } from './view.js';
+
+const $ = id => document.getElementById(id);
+const say = t => { $('msg').textContent = t; };
+let tree;
+const wide = () => matchMedia('(min-width:900px)').matches;
+const homeId = () => BY[tree.home] ? tree.home : rootId();
+const curId = () => { const m = location.hash.match(/^#\/p\/(.+)$/); return m && BY[m[1]] ? m[1] : null; };
+const toast = m => { $('toast').textContent = m; $('toast').classList.add('on'); setTimeout(() => $('toast').classList.remove('on'), 3200); };
+
+function route() {
+  if (location.hash.length < 2) history.replaceState(null, '', '#/p/' + homeId());
+  const id = curId() || (wide() ? homeId() : null);
+  document.body.dataset.view = id ? 'person' : 'list';
+  $('list').innerHTML = renderList(id, $('q').value);
+  $('count').textContent = `${P.length} people · ${P.filter(p => !gone(p)).length} living`;
+  if (!id) return;
+  $('detail').innerHTML = renderPerson(BY[id], id === tree.home);
+  $('crumb').textContent = BY[id].name;
+  $('detail').scrollTop = 0; scrollTo(0, 0);
+  alignKids();
+  const box = $('ftwrap'), me = box.querySelector('.me').getBoundingClientRect(), b = box.getBoundingClientRect();
+  box.scrollLeft += me.left + me.width / 2 - (b.left + b.width / 2);
+}
+
+async function load() {
+  if (!session.get()) return location.replace('./');
+  try {
+    const data = await api('/tree');
+    tree = data.tree;
+    const ready = tree && data.people.length;
+    $('setup').hidden = !!ready;
+    $('viewer').hidden = !ready;
+    $('create').hidden = !!tree;
+    $('import').hidden = !tree || !!ready;
+    say('');
+    if (!ready) return;
+    setPeople(data.people);
+    $('title').textContent = document.title = tree.name;
+    route();
+  } catch (e) {
+    if (e.status === 401) { session.set(''); location.replace('./'); }
+    else say(e.message);
+  }
+}
+
+$('create').onsubmit = async e => {
+  e.preventDefault();
+  try { await api('/tree', { name: $('name').value, allowParents: $('parents').checked }); await load(); }
+  catch (x) { say(x.message); }
+};
+$('file').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  say('Importing…');
+  try {
+    let people;
+    try { const j = JSON.parse(await file.text()); people = j.people || j; }
+    catch (x) { throw new Error('This file could not be read.'); }
+    await api('/tree/import', { people });
+    await load();
+  } catch (x) { say(x.message); }
+};
+document.addEventListener('click', async e => {
+  const h = e.target.closest('[data-home]');
+  if (h) {
+    try { await api('/tree/home', { id: h.dataset.home }); tree.home = h.dataset.home; route(); toast('Home person saved.'); }
+    catch (x) { toast(x.message); }
+    return;
+  }
+  const t = e.target.closest('[data-id]');
+  if (t) location.hash = '#/p/' + t.dataset.id;
+});
+$('back').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/');
+$('home').onclick = () => { location.hash = '#/p/' + homeId(); };
+$('listBtn').onclick = () => { location.hash = '#/'; setTimeout(() => $('q').focus(), 60); };
+$('q').oninput = () => { $('list').innerHTML = renderList(curId(), $('q').value); };
+addEventListener('hashchange', route);
+addEventListener('resize', alignKids);
+load();

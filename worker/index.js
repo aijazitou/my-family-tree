@@ -1,6 +1,10 @@
 /* receives requests and passes them on */
 import { cors, reply } from './http.js';
 import { signIn, signOut, who } from './auth.js';
+import { getTree, createTree, setHome } from './trees.js';
+import { importPeople } from './people.js';
+
+const TREE = { 'GET /tree': getTree, 'POST /tree': createTree, 'POST /tree/home': setHome, 'POST /tree/import': importPeople };
 
 export default {
   async fetch(req, env) {
@@ -12,6 +16,10 @@ export default {
       if (route === 'GET /me') {
         const user = await who(env, req);
         return user ? reply(env, { user }) : reply(env, { error: 'Please sign in.' }, 401);
+      }
+      if (TREE[route]) {
+        const user = await who(env, req);
+        return user ? await TREE[route](env, req, user) : reply(env, { error: 'Please sign in.' }, 401);
       }
       return reply(env, { error: 'Not found.' }, 404);
     } catch (e) {
