@@ -188,9 +188,6 @@ dialog::backdrop{background:rgba(46,26,18,.55)}
 /* the edit window can be moved: a light backdrop keeps the page behind it readable, and the title bar is the handle */
 #editor::backdrop{background:rgba(46,26,18,.18)}
 #editor{box-shadow:0 10px 40px rgba(46,26,18,.35)}
-#editor .dhead{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-#editor .dhead:active{cursor:grabbing}
-#editor .dhead h2::before{content:"⠿";margin-right:8px;opacity:.45}
 dialog form{display:flex;flex-direction:column;max-height:92dvh}
 .dhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 12px}
 .dhead h2{font:700 1.3rem/1.15 var(--display);min-width:0;overflow-wrap:anywhere}

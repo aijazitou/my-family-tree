@@ -15,7 +15,9 @@
     <div class="fld"><label for="name">Tree name</label><input id="name" maxlength="80" required></div>
     <p><label><input type="checkbox" id="parents" checked> Allow adding parents</label></p>
     <button class="btn primary">Create tree</button></form>
-  <div id="import" hidden><h2>Import your data file</h2><p>Choose a family tree backup file. Photos are not imported.</p>
+  <div id="start" hidden><h2>Start your tree</h2>
+    <p><button class="btn primary" id="self" type="button">Add yourself</button></p>
+    <h2>Or import your data file</h2><p>Choose a family tree backup file. Photos are not imported.</p>
     <input type="file" id="file" accept=".json,application/json"></div>
 </main>
 <div id="viewer" hidden>
@@ -39,6 +41,7 @@
 </div>
 
 </div>
+<dialog id="editor" aria-labelledby="edTitle"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="js/tree.js"></script>
 </body>

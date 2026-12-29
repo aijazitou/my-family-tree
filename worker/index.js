@@ -3,8 +3,9 @@ import { cors, reply } from './http.js';
 import { signIn, signOut, who } from './auth.js';
 import { getTree, createTree, setHome } from './trees.js';
 import { importPeople } from './people.js';
+import { addPerson } from './add.js';
 
-const TREE = { 'GET /tree': getTree, 'POST /tree': createTree, 'POST /tree/home': setHome, 'POST /tree/import': importPeople };
+const TREE = { 'GET /tree': getTree, 'POST /tree': createTree, 'POST /tree/home': setHome, 'POST /tree/import': importPeople, 'POST /tree/person': addPerson };
 
 export default {
   async fetch(req, env) {

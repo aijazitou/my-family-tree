@@ -4,7 +4,7 @@ Current state and open items only. Rules are in `PROJECT_RULES.md`.
 
 ## Current state (29 December 2026)
 
-Stage 3 (create one tree, import, view) deployed and working: 651 people imported. Next: stage 4, editing. The existing family tree app and repository stay as they are.
+Stages 1 to 3 deployed and working: 651 people imported. Stage 4 part 1 (adding people) is built, not yet checked on the live site. Next: stage 4 part 2, editing, deleting and linking people already in the tree. The existing family tree app and repository stay as they are.
 
 ## Stages
 

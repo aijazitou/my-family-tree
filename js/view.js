@@ -100,14 +100,18 @@ export function renderList(cur,query){
   }
   return rows.join('')||'<p class="empty">No one matches. Check the spelling or clear the search.</p>';
 }
-export function renderPerson(p,isHome){
+export function renderPerson(p,isHome,canParents){
+  const add=(rel,label)=>`<button class="btn ghost" type="button" data-add="${rel}">${label}</button>`;
   const list=ids=>ids.map(i=>BY[i]).filter(Boolean), ch=kids(p.id).sort(byBorn);
   return `<div class="hero">${avatar(p)}<h2>${esc(p.name)}</h2>${adminYears(p)?`<p class="yrs">${adminYears(p)}</p>`:''}</div>
   <div class="sheet"><div class="inner">
     ${treeHTML(p,list(p.parents),list(p.spouses),rowSibs(p).sort(byBorn),[...ch,...birthKids(p.id).filter(c=>!ch.includes(c))])}
     ${head('About '+esc(p.name))}
     <div class="bio">${p.bio?`<p>${esc(p.bio)}</p>`:`<p class="none">No bio has been written for ${esc(p.name)} yet.</p>`}</div>
-    ${isHome?'':`<div class="actions"><button class="btn ghost" type="button" data-home="${p.id}">Make home person</button></div>`}
+    <div class="actions">
+      ${add('spouse','Add spouse')}${add('child','Add son or daughter')}${canParents&&p.parents.length<2?add('parent','Add parent'):''}
+      ${isHome?'':`<button class="btn ghost" type="button" data-home="${p.id}">Make home person</button>`}
+    </div>
   </div></div>`;
 }
 export {rootId, gone, alignKids};

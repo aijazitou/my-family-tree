@@ -16,7 +16,13 @@ const stmt = (sql, a = []) => ({
   all: async () => ({ results: db.prepare(sql).all(...a) }),
   run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...a).changes) } })
 });
-const env = { DB: { prepare: stmt }, SITE_ORIGIN: 'x' };
+/* like D1, a batch is one transaction */
+const batch = async list => {
+  db.exec('BEGIN');
+  try { const out = []; for (const s of list) out.push(await s.run()); db.exec('COMMIT'); return out; }
+  catch (e) { db.exec('ROLLBACK'); throw e; }
+};
+const env = { DB: { prepare: stmt, batch }, SITE_ORIGIN: 'x' };
 for (const u of ['a', 'b']) {
   db.prepare('INSERT INTO users VALUES (?, ?, 0)').run(u, u);
   db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(createHash('sha256').update(u).digest('hex'), u, Date.now() + 1e6);
@@ -45,4 +51,49 @@ assert.equal((await call('b', '/tree')).tree, null);
 assert.equal((await call('b', '/tree/home', { id: 'p1' })).status, 404);
 assert.equal((await call('b', '/tree/import', { people: people(1) })).status, 404);
 assert.equal((await call('a', '/tree/home', { id: 'p1' })).status, 200);
+
+/* adding people */
+const add = (who, body) => call(who, '/tree/person', body);
+const man = { name: 'Man', g: 'm' }, woman = { name: 'Woman', g: 'f' };
+assert.equal((await add(null, { relation: 'self', ...man })).status, 401);
+assert.equal((await add('b', { relation: 'child', to: 'p0', ...man })).status, 404);   /* someone else's tree */
+assert.equal((await add('a', { relation: 'self', ...man })).status, 409);              /* tree has people */
+assert.equal((await add('a', { relation: 'parent', to: 'p0', ...man })).status, 403);  /* parents off */
+assert.equal((await add('a', { relation: 'child', to: 'zz', ...man })).status, 404);
+const count = async who => (await call(who, '/tree')).people.length;
+assert.equal(await count('a'), 3);
+
+assert.equal((await call('b', '/tree', { name: 'B' })).status, 200);
+const self = await add('b', { relation: 'self', ...man, born: 1980 });
+assert.equal(self.status, 200);
+assert.equal((await call('b', '/tree')).tree.home, self.id);
+assert.equal((await add('a', { relation: 'spouse', to: self.id, ...woman })).status, 404);
+assert.equal((await add('b', { relation: 'spouse', to: self.id, ...man })).status, 400);
+const wife = await add('b', { relation: 'spouse', to: self.id, ...woman });
+assert.equal((await add('b', { relation: 'child', to: self.id, other: 'p0', ...man })).status, 400);
+assert.equal((await add('b', { relation: 'child', to: self.id, ...man, born: 1970 })).status, 400);
+assert.equal((await add('b', { relation: 'child', to: self.id, ...man, born: 'x' })).status, 400);
+const son = await add('b', { relation: 'child', to: self.id, other: wife.id, ...man });
+const dau = await add('b', { relation: 'child', to: self.id, ...woman });
+const dad = await add('b', { relation: 'parent', to: self.id, ...man, born: 1950 });
+const sis = await add('b', { relation: 'child', to: dad.id, ...woman });
+assert.equal((await add('b', { relation: 'parent', to: self.id, ...man })).status, 409);
+assert.equal((await add('b', { relation: 'parent', to: self.id, ...woman, share: [son.id] })).status, 400);
+const mum = await add('b', { relation: 'parent', to: self.id, ...woman, share: [sis.id] });
+assert.equal((await add('b', { relation: 'parent', to: self.id, ...woman })).status, 409);
+const got = Object.fromEntries((await call('b', '/tree')).people.map(p => [p.id, p]));
+assert.deepEqual(got[self.id].spouses, [wife.id]);
+assert.deepEqual(got[wife.id].spouses, [self.id]);
+assert.deepEqual(got[son.id].parents, [self.id, wife.id]);
+assert.deepEqual(got[dau.id].parents, [self.id]);
+assert.deepEqual(got[self.id].parents, [dad.id, mum.id]);
+assert.deepEqual(got[sis.id].parents, [dad.id, mum.id]);
+assert.deepEqual(got[dad.id].spouses, [mum.id]);
+assert.deepEqual(got[mum.id].spouses, [dad.id]);
+
+db.prepare("UPDATE trees SET people_limit = ? WHERE owner = 'b'").run(Object.keys(got).length);
+const full = await add('b', { relation: 'spouse', to: son.id, ...woman });
+assert.equal(full.status, 409);
+assert.match(full.error, /limit/);
+assert.deepEqual((await call('b', '/tree')).people.find(p => p.id === son.id).spouses, []);   /* no half-saved link */
 console.log('All tests passed.');

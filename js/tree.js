@@ -1,6 +1,7 @@
-/* create a tree, import a file, move between people */
+/* create a tree, start it, move between people */
 import { api, session } from './api.js';
 import { P, BY, setPeople, renderList, renderPerson, rootId, gone, alignKids } from './view.js';
+import { openAdd } from './addform.js';
 
 const $ = id => document.getElementById(id);
 const say = t => { $('msg').textContent = t; };
@@ -17,7 +18,7 @@ function route() {
   $('list').innerHTML = renderList(id, $('q').value);
   $('count').textContent = `${P.length} people · ${P.filter(p => !gone(p)).length} living`;
   if (!id) return;
-  $('detail').innerHTML = renderPerson(BY[id], id === tree.home);
+  $('detail').innerHTML = renderPerson(BY[id], id === tree.home, tree.allowParents);
   $('crumb').textContent = BY[id].name;
   $('detail').scrollTop = 0; scrollTo(0, 0);
   alignKids();
@@ -34,7 +35,7 @@ async function load() {
     $('setup').hidden = !!ready;
     $('viewer').hidden = !ready;
     $('create').hidden = !!tree;
-    $('import').hidden = !tree || !!ready;
+    $('start').hidden = !tree || !!ready;
     say('');
     if (!ready) return;
     setPeople(data.people);
@@ -42,7 +43,8 @@ async function load() {
     route();
   } catch (e) {
     if (e.status === 401) { session.set(''); location.replace('./'); }
-    else say(e.message);
+    else if ($('viewer').hidden) say(e.message);
+    else toast(e.message);
   }
 }
 
@@ -71,9 +73,12 @@ document.addEventListener('click', async e => {
     catch (x) { toast(x.message); }
     return;
   }
+  const add = e.target.closest('[data-add]');
+  if (add) { openAdd(add.dataset.add, BY[curId() || homeId()], async (id, name) => { await load(); toast(name + ' added.'); }); return; }
   const t = e.target.closest('[data-id]');
   if (t) location.hash = '#/p/' + t.dataset.id;
 });
+$('self').onclick = () => openAdd('self', null, async () => { history.replaceState(null, '', location.pathname); await load(); });
 $('back').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/');
 $('home').onclick = () => { location.hash = '#/p/' + homeId(); };
 $('listBtn').onclick = () => { location.hash = '#/'; setTimeout(() => $('q').focus(), 60); };
